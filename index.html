@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student To-Do Planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #e0eafc, #4b6d9b);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* MAIN CARD */
+.todo-box {
+    background: #ffffff;
+    padding: 25px;
+    width: 400px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2b3f53;
+}
+
+/* INPUT AREA */
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 25px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.add-btn {
+    padding: 12px 18px;
+    border-radius: 25px;
+    border: none;
+    background: #3e6bcc;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.add-btn:hover {
+    background: #4a69bd;
+}
+
+/* FILTER BUTTONS */
+.filters {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px 0;
+}
+
+.filters button {
+    background: #83adea;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    color: #333;
+}
+
+.filters button:hover {
+    background: #dcdde1;
+}
+
+/* TASK LIST */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #d1def1;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.2s;
+}
+
+li:hover {
+    transform: scale(1.01);
+}
+
+/* COMPLETED TASK */
+li.completed span {
+    text-decoration: line-through;
+    color: #95a5a6;
+}
+
+/* DELETE BUTTON */
+.delete-btn {
+    margin-left: auto;
+    background: #ff7675;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.delete-btn:hover {
+    background: #d63031;
+}
+
+/* PROGRESS */
+.progress {
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+    color: #2c3e50;
+}
+</style>
+</head>
+
+<body>
+
+<div class="todo-box">
+    <h2>📘 Student To-Do Planner</h2>
+
+    <div class="input-area">
+        <input id="taskInput" placeholder="Enter your task">
+        <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <div class="filters">
+        <button onclick="filterTasks('all')">All</button>
+        <button onclick="filterTasks('pending')">Pending</button>
+        <button onclick="filterTasks('completed')">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="progress" id="progressText"></div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let currentFilter = "all";
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+
+    tasks.push({ text, completed: false });
+    taskInput.value = "";
+    saveTasks();
+    renderTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function filterTasks(type) {
+    currentFilter = type;
+    renderTasks();
+}
+
+function renderTasks() {
+    taskList.innerHTML = "";
+
+    let filteredTasks = tasks.filter(task => {
+        if (currentFilter === "completed") return task.completed;
+        if (currentFilter === "pending") return !task.completed;
+        return true;
+    });
+
+    filteredTasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if (task.completed) li.classList.add("completed");
+
+        li.innerHTML = `
+            <input type="checkbox" ${task.completed ? "checked" : ""} 
+                   onclick="toggleTask(${index})">
+            <span>${task.text}</span>
+            <button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+        `;
+
+        taskList.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const completed = tasks.filter(t => t.completed).length;
+    progressText.textContent = `Completed ${completed} / ${tasks.length} tasks`;
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
